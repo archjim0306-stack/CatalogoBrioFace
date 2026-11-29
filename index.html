@@ -469,6 +469,72 @@ body.admin .vars{display:none}
 .cajon.dep .rot small{color:var(--link);font-weight:600}
 .cajon.dep::after{content:"Ver cajones"}
 body.admin .cajon .rot{padding-right:62px}
+
+/* ===== Apariencia personalizable ===== */
+:root{--headtxt:#fff;--headtxt2:#CCCCCC;--navtxt:#fff;--botontxt:#0F1111;--esc:1}
+.marca h1{color:var(--headtxt)}
+.marca p{color:var(--headtxt2)}
+.salir{color:var(--headtxt);border-color:var(--headtxt)}
+.salir.pers{display:none;margin-right:-4px}
+body.admin .salir.pers{display:block}
+.nav button{color:var(--navtxt)}
+.nav button.on{border-color:var(--navtxt)}
+.agregar,.btn.prim{color:var(--botontxt)}
+.agregar:disabled{color:#8D9096}
+.logo{border-color:var(--headtxt)}
+body[data-menu="pildoras"] .nav{gap:6px;padding:8px 10px}
+body[data-menu="pildoras"] .nav button{border:1px solid color-mix(in srgb, var(--navtxt) 35%, transparent);border-radius:999px;padding:6px 14px}
+body[data-menu="pildoras"] .nav button.on{background:var(--navtxt);color:var(--oscuro2)}
+body[data-menu="pildoras"] .nav .armar{border-color:#E8609C}
+.info h3{font-size:calc(15px * var(--esc))}
+.pr{font-size:calc(26px * var(--esc))}
+.stock,.encarrito,.carac,.mas{font-size:calc(13px * var(--esc))}
+.agregar{font-size:calc(13.5px * var(--esc))}
+.cajon .rot b{font-size:calc(17px * var(--esc))}
+.cajon .rot small{font-size:calc(12.5px * var(--esc))}
+.nav button{font-size:calc(14px * var(--esc))}
+.encab h2{font-size:calc(24px * var(--esc))}
+.var{font-size:calc(13.5px * var(--esc))}
+body[data-tarjetas="compactas"] .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+body[data-tarjetas="grandes"] .grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+body[data-tarjetas="grandes"] .fotos{aspect-ratio:4/3}
+.cajones.v-cintasfoto,.cajones.v-cintas{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.v-cintasfoto .cajon{position:relative;display:block;aspect-ratio:auto;height:96px;padding:0;overflow:hidden}
+.v-cintasfoto .cajon img,.v-cintasfoto .cajon .sinfoto{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;object-fit:cover}
+.v-cintasfoto .cajon .rot{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 44px 0 16px;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.15))}
+.v-cintasfoto .cajon .rot b,.v-cintasfoto .cajon.dep .rot small,.v-cintasfoto .cajon .rot small{color:#fff}
+.v-cintasfoto .cajon::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);margin:0;color:#fff;font-size:30px;line-height:1}
+.v-cintas .cajon{display:flex;flex-direction:row;align-items:center;aspect-ratio:auto;min-height:58px;padding:12px 16px;border-left:5px solid var(--link)}
+.v-cintas .cajon img,.v-cintas .cajon .sinfoto{display:none}
+.v-cintas .cajon .rot{padding:0;flex:1}
+.v-cintas .cajon::after{content:"›";order:3;margin:0 0 0 10px;color:var(--link);font-size:28px;line-height:1}
+.v-cintas .cajon.dep{border-left-color:var(--oscuro)}
+.v-cintas .cajon.nuevocat,.v-cintasfoto .cajon.nuevocat{min-height:58px;height:auto;border-left:2px dashed #BBBFBF}
+.v-cintas .cajon.nuevocat::after,.v-cintasfoto .cajon.nuevocat::after{display:none}
+.v-cintas .cajon.nuevocat span,.v-cintasfoto .cajon.nuevocat span{position:static;display:block;text-align:left;padding:0}
+.v-cintasfoto .cajon.nuevocat{padding:16px}
+.v-cintas .cajon.nuevocat span b,.v-cintasfoto .cajon.nuevocat span b{display:inline;font-size:18px;margin-right:6px}
+.v-cintas .cajon .editcat,.v-cintasfoto .cajon .editcat{top:50%;transform:translateY(-50%);right:40px}
+body:not(.admin) .cajon.nuevocat{display:none !important}
+.barra,.barra .tot{color:var(--headtxt)}
+.barra{box-shadow:0 -1px 0 rgba(15,17,17,.12)}
+.ico svg{stroke:var(--headtxt)}
+.buscar{box-shadow:0 0 0 1px rgba(15,17,17,.14)}
+.hoja.corta{max-height:62%}
+.aptit{font-weight:700;font-size:14.5px;margin:16px 0 8px}
+.aptit:first-child{margin-top:0}
+.appal{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.appal button{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #D5D9D9;border-radius:8px;background:#fff;font-size:13.5px;font-weight:500;text-align:left}
+.appal button.on{border:2px solid var(--link);padding:7px 9px}
+.sw{display:flex;flex:none}
+.sw i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.15);margin-left:-4px}
+.sw i:first-child{margin-left:0}
+.apcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:10px}
+.apcol{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #D5D9D9;border-radius:8px;background:#fff;font-size:13px;font-weight:500}
+.apcol input{width:34px;height:30px;padding:0;border:0;background:none;flex:none}
+.apops{display:flex;flex-wrap:wrap;gap:6px}
+.apops button{padding:8px 12px;border:1px solid #D5D9D9;border-radius:999px;background:#fff;font-size:13.5px;font-weight:500}
+.apops button.on{background:var(--oscuro2);border-color:var(--oscuro2);color:var(--navtxt)}
 </style>
 </head>
 <body>
@@ -480,6 +546,7 @@ body.admin .cajon .rot{padding-right:62px}
     <h1>Brío</h1>
     <p>Creamos sonrisas</p>
   </div>
+  <button class="salir pers" id="btnAp">Personalizar</button>
   <button class="salir" id="salir">Salir</button>
   <div class="buscar"><input id="q" type="search" placeholder="Buscar en Brío" autocomplete="off" enterkeyhint="search" aria-label="Buscar productos"><button id="qBtn" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg></button></div>
   <nav class="nav" id="nav" aria-label="Cajones"></nav>
@@ -489,7 +556,7 @@ body.admin .cajon .rot{padding-right:62px}
   <div id="encab"></div>
   <div class="grid" id="grid"></div>
   <div class="aviso" id="aviso">Cargando catálogo…</div>
-  <div class="version">v18</div>
+  <div class="version">v19</div>
 </main>
 
 <button class="nuevo" id="nuevo">+ Nuevo producto</button>
@@ -584,6 +651,15 @@ body.admin .cajon .rot{padding-right:62px}
   <div class="vpista" id="vPista"></div>
   <div class="vayuda">Desliza para ver más · toca la foto para acercar</div>
 </div>
+
+<!-- Personalizar apariencia (admin) -->
+<section class="hoja corta" id="hAp" aria-label="Personalizar">
+  <header><h2>Personalizar catálogo</h2><button class="cerrar" data-cerrar>×</button></header>
+  <div class="cuerpo" id="apCuerpo"></div>
+  <div class="pie">
+    <div class="fila"><button class="btn" id="apReset">Restablecer</button><button class="btn prim" id="apGuardar">Guardar para todos</button></div>
+  </div>
+</section>
 
 <!-- Armar arreglo -->
 <div class="arrbox" id="arrbox" role="dialog" aria-modal="true" aria-labelledby="arrTit">
@@ -799,6 +875,13 @@ async function cargarCatalogo(){
     categorias = conf.filter(c=>c.tipo==="categoria").sort((a,b)=>(a.orden||0)-(b.orden||0));
     departamentos = conf.filter(c=>c.tipo==="departamento").sort((a,b)=>(a.orden||0)-(b.orden||0));
     visitas = conf.find(c=>c.id==="visitas") || visitas;
+    const apDoc = conf.find(c=>c.id==="apariencia");
+    if (apDoc && !apEdit) {
+      const {id, _ver, actualizado, ...resto} = apDoc;
+      apGuardada = {...AP_BASE, ...resto};
+      try { localStorage.setItem("brio_ap", JSON.stringify(apGuardada)); } catch(e){}
+      aplicarAp(apGuardada);
+    }
     if (vista && vista.startsWith("d:") ? !departamentos.some(d=>"d:"+d.id===vista) : (vista && vista!=="_sin" && vista!=="_todos" && !categorias.some(c=>c.id===vista))) vista = null;
     cargado = true;
     ajustarCarritoAlStock();
@@ -876,7 +959,7 @@ function renderDepartamento(){
   $("#encab").innerHTML = `<div class="encab"><button class="volver" data-volver="1">← Inicio</button><h2>${esc(dep.nombre)}</h2></div>`
     + `<div class="accadm"><button class="btn rosa" data-nuevacat="1">+ Cajón nuevo</button><button class="btn prim" data-cajexist="1">+ Cajón existente</button></div>`;
   const lista = cajonesDe(dep.id).filter(cajonVisible);
-  g.className = "cajones";
+  g.className = "cajones v-" + (apActual().vistaCaj || "tarjetas");
   if (!lista.length) {
     g.innerHTML = ""; av.style.display = "block";
     av.textContent = admin ? "Este departamento está vacío. Usa “+ Cajón nuevo” o “+ Cajón existente”." : "Pronto habrá productos en este departamento.";
@@ -904,7 +987,7 @@ function renderCajones(){
   const g = $("#grid"), av = $("#aviso");
   $("#encab").innerHTML = bannerArreglo();
   av.style.display = "none";
-  g.className = "cajones";
+  g.className = "cajones v-" + (apActual().vistaCaj || "tarjetas");
   const sin = sinCajon();
   g.innerHTML = departamentos.filter(depVisible).map(tileDep).join("")
     + cajonesDe("").filter(cajonVisible).map(tileCajon).join("")
@@ -914,7 +997,7 @@ function renderCajones(){
 }
 function renderNav(){
   const nav = $("#nav");
-  if (!categorias.length && !departamentos.length && admin) { nav.style.display = "none"; return; }
+  if ((!categorias.length && !departamentos.length && admin) || (apActual().menu === "oculto" && !admin)) { nav.style.display = "none"; return; }
   nav.style.display = "";
   const sin = sinCajon().length;
   const activo = busqueda ? "" : (padreDe(vista) || vista || "");
@@ -1236,6 +1319,90 @@ $("#catEliminar").onclick = async () => {
   btn.disabled = false;
 };
 
+/* ===== Apariencia personalizable (admin) =====
+   Se guarda en brio_config/apariencia y se aplica a todos los visitantes. */
+const PALETAS = {
+  clasico:  {nombre:"Clásico",          head:"#131921", head2:"#232F3E", boton:"#FFD814", fondo:"#EAEDED", acento:"#007185"},
+  brio:     {nombre:"Marino y rosa",    head:"#17223B", head2:"#2A3A5E", boton:"#E8609C", fondo:"#F4F1F6", acento:"#C9437F"},
+  rosa:     {nombre:"Rosa",             head:"#B8336F", head2:"#D84C8C", boton:"#F7A8C8", fondo:"#FDF1F6", acento:"#B8336F"},
+  lavanda:  {nombre:"Lavanda",          head:"#4B3B7A", head2:"#6A5AA0", boton:"#CDB8F2", fondo:"#F4F1FA", acento:"#5B45A8"},
+  menta:    {nombre:"Menta",            head:"#1F5C4D", head2:"#2E7D69", boton:"#9EE0C8", fondo:"#EEF6F3", acento:"#1F7A63"},
+  kraft:    {nombre:"Kraft artesanal",  head:"#4A3426", head2:"#6B4E3A", boton:"#E8C9A0", fondo:"#F5EFE6", acento:"#8A5A3B"},
+  claro:    {nombre:"Blanco limpio",    head:"#FFFFFF", head2:"#F3F3F3", boton:"#17223B", fondo:"#F7F7F7", acento:"#C9437F"}
+};
+const AP_BASE = {paleta:"clasico", ...PALETAS.clasico, menu:"texto", vistaCaj:"tarjetas", letra:1, tarjetas:"normal"};
+let apGuardada = {...AP_BASE}, apEdit = null;
+try { const c = JSON.parse(localStorage.getItem("brio_ap")||"null"); if (c) apGuardada = {...AP_BASE, ...c}; } catch(e){}
+const hexOk = h => /^#[0-9a-f]{6}$/i.test(h||"");
+function lum(h){ const n = parseInt(h.slice(1),16), c = [n>>16, n>>8&255, n&255].map(v => { v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); }); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+const txtSobre = h => lum(h) > .45 ? "#0F1111" : "#FFFFFF";
+function oscurecer(h, f){ const n = parseInt(h.slice(1),16); const r = Math.round((n>>16)*f), g = Math.round((n>>8&255)*f), b = Math.round((n&255)*f); return "#" + [r,g,b].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+function aplicarAp(a){
+  const r = document.documentElement.style;
+  const v = k => hexOk(a[k]) ? a[k] : AP_BASE[k];
+  const head = v("head"), head2 = v("head2"), boton = v("boton"), fondo = v("fondo"), acento = v("acento");
+  r.setProperty("--oscuro", head); r.setProperty("--oscuro2", head2);
+  r.setProperty("--amarillo", boton); r.setProperty("--amarillo-b", oscurecer(boton,.92));
+  r.setProperty("--papel", fondo); r.setProperty("--link", acento);
+  r.setProperty("--headtxt", txtSobre(head)); r.setProperty("--headtxt2", txtSobre(head) === "#FFFFFF" ? "rgba(255,255,255,.75)" : "rgba(15,17,17,.65)");
+  r.setProperty("--navtxt", txtSobre(head2)); r.setProperty("--botontxt", txtSobre(boton));
+  r.setProperty("--esc", String(Number(a.letra)||1));
+  const m = document.querySelector('meta[name="theme-color"]'); if (m && !document.body.classList.contains("arreglo")) m.content = head;
+  document.body.dataset.menu = a.menu || "texto";
+  document.body.dataset.tarjetas = a.tarjetas || "normal";
+}
+const apActual = () => apEdit || apGuardada;
+function opcionesAp(nombre, valor, ops){
+  return `<div class="apops">${ops.map(([v,t]) => `<button type="button" class="${String(valor)===String(v)?"on":""}" data-ap="${nombre}" data-apv="${v}">${t}</button>`).join("")}</div>`;
+}
+function renderAp(){
+  const a = apEdit;
+  const col = (k, t) => `<label class="apcol"><input type="color" value="${hexOk(a[k])?a[k]:AP_BASE[k]}" data-apc="${k}"><span>${t}</span></label>`;
+  $("#apCuerpo").innerHTML = `
+    <div class="aptit">Paleta de colores</div>
+    <div class="appal">${Object.entries(PALETAS).map(([k,p]) => `<button type="button" class="${a.paleta===k?"on":""}" data-apal="${k}">
+        <span class="sw"><i style="background:${p.head}"></i><i style="background:${p.boton}"></i><i style="background:${p.fondo}"></i></span>${p.nombre}</button>`).join("")}
+      <button type="button" class="${a.paleta==="personal"?"on":""}" data-apal="personal"><span class="sw"><i style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></i></span>Personalizada</button></div>
+    <div class="apcols">${col("head","Encabezado")}${col("head2","Barra de menú")}${col("boton","Botones")}${col("fondo","Fondo")}${col("acento","Enlaces y detalles")}</div>
+    <div class="aptit">Menú superior</div>
+    ${opcionesAp("menu", a.menu, [["texto","Texto"],["pildoras","Botones redondos"],["oculto","Ocultar menú"]])}
+    <div class="aptit">Cómo se ven departamentos y cajones</div>
+    ${opcionesAp("vistaCaj", a.vistaCaj, [["tarjetas","Tarjetas con foto"],["cintasfoto","Cintas con foto"],["cintas","Solo cintas de título"]])}
+    <div class="aptit">Tamaño de letra</div>
+    ${opcionesAp("letra", a.letra, [["0.9","Chica"],["1","Normal"],["1.15","Grande"],["1.3","Muy grande"]])}
+    <div class="aptit">Tamaño de las tarjetas de producto</div>
+    ${opcionesAp("tarjetas", a.tarjetas, [["compactas","Compactas"],["normal","Normales"],["grandes","Grandes (una por fila)"]])}
+    <p class="ayuda">Los cambios se ven al momento. Toca “Guardar para todos” para que tus clientes los vean.</p>`;
+}
+function previewAp(){ aplicarAp(apEdit); renderCatalogo(); renderAp(); }
+$("#btnAp").onclick = () => { apEdit = {...apGuardada}; renderAp(); abrir("#hAp"); };
+$("#apCuerpo").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.apal) { const k = b.dataset.apal; apEdit.paleta = k; if (PALETAS[k]) Object.assign(apEdit, PALETAS[k]); return previewAp(); }
+  if (b.dataset.ap) { const k = b.dataset.ap, v = b.dataset.apv; apEdit[k] = k === "letra" ? Number(v) : v; return previewAp(); }
+});
+$("#apCuerpo").addEventListener("input", e => {
+  const k = e.target.dataset.apc; if (!k) return;
+  apEdit[k] = e.target.value; apEdit.paleta = "personal";
+  aplicarAp(apEdit);
+  const pb = $("#apCuerpo").querySelector(".appal .on"); if (pb) pb.classList.remove("on");
+  const per = $("#apCuerpo").querySelector('[data-apal="personal"]'); if (per) per.classList.add("on");
+});
+$("#apCuerpo").addEventListener("change", e => { if (e.target.dataset.apc) renderCatalogo(); });
+$("#apReset").onclick = () => { apEdit = {...AP_BASE}; previewAp(); };
+$("#apGuardar").onclick = async () => {
+  const btn = $("#apGuardar"); btn.disabled = true; btn.textContent = "Guardando…";
+  const datos = {...apEdit, letra:Number(apEdit.letra)||1, actualizado:ahora()};
+  try {
+    await confirmar([wGuardar("brio_config", "apariencia", datos)]);
+    apGuardada = {...apEdit};
+    try { localStorage.setItem("brio_ap", JSON.stringify(apGuardada)); } catch(e){}
+    apEdit = null; cerrarTodo(); toast("✓ Apariencia guardada para todos");
+  } catch(e) { console.error(e); toast("Sin conexión, toca otra vez"); }
+  btn.disabled = false; btn.textContent = "Guardar para todos";
+};
+aplicarAp(apGuardada);
+
 /* ===== Armar arreglo ===== */
 function aplicarModo(){
   const on = modoArreglo && !admin;
@@ -1292,6 +1459,7 @@ function renderBarra(){
 /* ===== Hojas ===== */
 function abrir(id){ $("#fondo").classList.add("on"); $(id).classList.add("on"); document.body.style.overflow="hidden"; }
 function cerrarTodo(){
+  if (apEdit) { apEdit = null; aplicarAp(apGuardada); setTimeout(renderCatalogo, 0); }
   document.querySelectorAll(".hoja.on").forEach(h=>h.classList.remove("on"));
   $("#fondo").classList.remove("on"); document.body.style.overflow="";
   if (pasoCarrito==="listo") pasoCarrito="lista";
