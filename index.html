@@ -427,6 +427,43 @@ body.arreglo .barra{background:#B8336F}
 body.arreglo .total strong{color:#B8336F}
 body.arreglo .btn.prim{color:#5A0F33}
 body.arreglo .campo input:focus,body.arreglo .campo textarea:focus{border-color:#E8609C;box-shadow:0 0 3px 2px rgba(232,96,156,.35)}
+
+/* ===== Variantes (colores / presentaciones) ===== */
+.desde{font-size:12.5px;color:var(--gris);font-weight:500;margin-right:4px}
+.vars{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.var{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 10px;border:1px solid #D5D9D9;border-radius:8px;background:#fff;font-size:13.5px;font-weight:500;color:var(--tinta);text-align:left}
+.var i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}
+.var b{font-weight:700;margin-left:2px}
+.var em{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--link);color:#fff;font-style:normal;font-size:11.5px;font-weight:700;display:grid;place-items:center}
+.var small{font-size:11px;color:var(--rojo);font-weight:600}
+.var:active:not(:disabled){transform:scale(.96)}
+.var:disabled{opacity:.5;background:#F7F8F8}
+.vars.pres{flex-direction:column}
+.vars.pres .var{width:100%;justify-content:space-between}
+.vars.pres .var span{flex:1}
+body.admin .vars{display:none}
+.varstock{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--gris)}
+.varstock span{display:inline-flex;align-items:center;gap:4px}
+.varstock span.cero{color:var(--rojo)}
+.varstock i,.vtag i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-block}
+.vtag{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--gris);font-weight:500}
+.ayuda{margin:6px 0 0;font-size:13px;color:var(--gris)}
+.dos.uno{grid-template-columns:1fr}
+.vared{margin-top:14px;padding:12px;border:1px solid #D5D9D9;border-radius:8px;background:#F7F8F8}
+.vtit{font-weight:700;font-size:14.5px;margin-bottom:8px}
+.vrap small{display:block;color:var(--gris);font-size:12.5px;margin-bottom:6px}
+.vrap div{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.vrap button{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid #D5D9D9;border-radius:999px;background:#fff;font-size:12.5px;font-weight:500}
+.vrap i{width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.vhead,.vrow{display:grid;gap:6px;align-items:center}
+.vhead{font-size:11.5px;color:var(--gris);font-weight:600;margin-bottom:4px}
+.vhead.col,.vrow.col{grid-template-columns:40px 1fr 70px 34px}
+.vhead.pres,.vrow.pres{grid-template-columns:1fr 80px 64px 34px}
+.vrow{margin-bottom:6px}
+.vrow input{width:100%;min-width:0;height:40px;padding:0 8px;border:1px solid #888C8C;border-radius:8px;background:#fff;font-size:16px}
+.vrow input[type=color]{padding:2px;height:40px;cursor:pointer}
+.vdel{width:34px;height:34px;border-radius:50%;border:1px solid #D5D9D9;background:#fff;color:var(--rojo);font-size:18px;font-weight:600;line-height:1}
+.vadd{width:100%;margin-top:4px}
 </style>
 </head>
 <body>
@@ -447,7 +484,7 @@ body.arreglo .campo input:focus,body.arreglo .campo textarea:focus{border-color:
   <div id="encab"></div>
   <div class="grid" id="grid"></div>
   <div class="aviso" id="aviso">Cargando catálogo…</div>
-  <div class="version">v16</div>
+  <div class="version">v17</div>
 </main>
 
 <button class="nuevo" id="nuevo">+ Nuevo producto</button>
@@ -483,11 +520,17 @@ body.arreglo .campo input:focus,body.arreglo .campo textarea:focus{border-color:
     <label class="campo" style="margin-top:0">Fotos <span id="fcount" style="color:var(--gris)">(0 de 5)</span></label>
     <div class="fotosadm" id="fotosadm"></div>
     <label class="campo" id="pCatCampo">Cajón (categoría)<select id="pCat"></select></label>
+    <label class="campo">Tipo de producto<select id="pModo">
+      <option value="simple">Producto normal</option>
+      <option value="colores">Producto con diferentes variantes (colores)</option>
+      <option value="presentaciones">Producto con diferentes presentaciones (tamaños)</option>
+    </select></label>
     <label class="campo">Nombre del producto<input id="pNombre" maxlength="80" placeholder="Moto a escala"></label>
-    <div class="dos">
-      <label class="campo">Precio (MXN)<input id="pPrecio" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0"></label>
-      <label class="campo">Unidades en stock<input id="pStock" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+    <div class="dos" id="pDos">
+      <label class="campo" id="pPrecioCampo"><span id="pPrecioTxt">Precio (MXN)</span><input id="pPrecio" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0"></label>
+      <label class="campo" id="pStockCampo">Unidades en stock<input id="pStock" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
     </div>
+    <div class="vared" id="pVar"></div>
     <label class="campo">Características<textarea id="pCarac" maxlength="1200" placeholder="Material, medidas, colores, personalización…"></textarea></label>
     <p class="error" id="pError"></p>
   </div>
@@ -505,6 +548,12 @@ body.arreglo .campo input:focus,body.arreglo .campo textarea:focus{border-color:
     <label class="campo" style="margin-top:0">Portada</label>
     <label class="portadaadm" id="catPortada"><span>+ Elegir foto</span><input type="file" accept="image/*" id="catFile"></label>
     <label class="campo">Nombre del cajón<input id="catNombre" maxlength="40" placeholder="Dulces, Hot Wheels, Peluches…"></label>
+    <label class="campo">Tipo de cajón<select id="catModo">
+      <option value="normal">Productos normales</option>
+      <option value="colores">Producto con diferentes variantes (colores)</option>
+      <option value="presentaciones">Producto con diferentes presentaciones (tamaños)</option>
+    </select></label>
+    <p class="ayuda" id="catAyuda"></p>
     <p class="error" id="catError"></p>
   </div>
   <div class="pie">
@@ -609,8 +658,22 @@ const fotosCargando = {};
 try { carrito = JSON.parse(localStorage.getItem("brio_carrito")||"{}") || {}; } catch(e){ carrito = {}; }
 function guardarCarrito(){ try{ localStorage.setItem("brio_carrito", JSON.stringify(carrito)); }catch(e){} }
 const prod = id => productos.find(p => p.id === id);
-const unidadesCarrito = () => Object.values(carrito).reduce((a,b)=>a+b,0);
-const totalCarrito = () => Object.entries(carrito).reduce((a,[id,c])=>{ const p=prod(id); return a+(p?p.precio*c:0); },0);
+/* Variantes: modo "colores" (mismo precio, cada color con su stock) o
+   "presentaciones" (cada tamaño con su precio y stock). En el carrito la clave es
+   "idProducto" para productos normales o "idProducto~idVariante" para variantes. */
+const esVar = p => !!p && (p.modo === "colores" || p.modo === "presentaciones") && (p.variantes||[]).length > 0;
+function linea(k){
+  const [pid, vid] = String(k).split("~");
+  const p = prod(pid); if (!p) return null;
+  if (!vid) return esVar(p) ? null : {p, v:null, precio:Number(p.precio)||0, disp:Number(p.stock)||0, etiqueta:""};
+  if (!esVar(p)) return null;
+  const v = p.variantes.find(x => x.id === vid); if (!v) return null;
+  return {p, v, precio: p.modo === "presentaciones" ? Number(v.precio)||0 : Number(p.precio)||0, disp:Number(v.stock)||0, etiqueta:v.nombre};
+}
+const enCarritoDe = pid => Object.entries(carrito).reduce((a,[k,c]) => a + (k === pid || k.startsWith(pid + "~") ? c : 0), 0);
+const unidadesCarrito = () => Object.entries(carrito).reduce((a,[k,c]) => a + (linea(k) ? c : 0), 0);
+const totalCarrito = () => Object.entries(carrito).reduce((a,[k,c]) => { const l = linea(k); return a + (l ? l.precio*c : 0); }, 0);
+const abiertos = new Set();   // productos con la lista de colores/presentaciones abierta
 
 /* ===== Datos: conexión directa a Firestore por HTTPS =====
    Cada operación es una petición normal: responde o falla en segundos, nunca se queda en cola. */
@@ -747,10 +810,10 @@ try { if (sessionStorage.getItem("brio_admin")==="1") entrarAdmin(); } catch(e){
 
 function ajustarCarritoAlStock(){
   let cambio = false;
-  for (const id of Object.keys(carrito)) {
-    const p = prod(id);
-    if (!p || p.stock <= 0) { delete carrito[id]; cambio = true; }
-    else if (carrito[id] > p.stock) { carrito[id] = p.stock; cambio = true; }
+  for (const k of Object.keys(carrito)) {
+    const l = linea(k);
+    if (!l || l.disp <= 0) { delete carrito[k]; cambio = true; }
+    else if (carrito[k] > l.disp) { carrito[k] = l.disp; cambio = true; }
   }
   if (cambio) guardarCarrito();
 }
@@ -819,7 +882,7 @@ function renderCatalogo(){
   renderNav();
   if (busqueda) {
     const q = normal(busqueda).split(/\s+/).filter(Boolean);
-    const lista = productos.filter(p => { const t = normal(p.nombre + " " + (p.caracteristicas||"")); return q.every(w => t.includes(w)); });
+    const lista = productos.filter(p => { const t = normal(p.nombre + " " + (p.caracteristicas||"") + " " + (p.variantes||[]).map(v=>v.nombre).join(" ")); return q.every(w => t.includes(w)); });
     $("#encab").innerHTML = `<div class="encab resultados"><h2>${lista.length} ${lista.length===1?"resultado":"resultados"} para “${esc(busqueda)}”</h2><button class="volver" data-limpiar="1">Limpiar</button></div>`;
     return pintarProductos(lista, "No encontramos productos con esa búsqueda.");
   }
@@ -848,11 +911,32 @@ function pintarProductos(lista, sinResultados){
   av.style.display = "none";
   g.innerHTML = lista.map(p => {
     const fotos = fotosDe(p);
-    const enCar = carrito[p.id]||0;
-    const st = p.stock||0;
+    const enCar = enCarritoDe(p.id);
+    const vari = esVar(p);
+    const st = vari ? p.variantes.reduce((a,v)=>a+(Number(v.stock)||0),0) : (p.stock||0);
     const lleno = enCar >= st;
     const stCls = st<=0 ? "cero" : (st<=3 ? "poco" : "");
-    const stTxt = st<=0 ? "Agotado" : st<=3 ? (st===1 ? "Solo queda 1 disponible" : `Solo quedan ${st} disponibles`) : `Disponible · ${st} en existencia`;
+    let stTxt = st<=0 ? "Agotado" : st<=3 ? (st===1 ? "Solo queda 1 disponible" : `Solo quedan ${st} disponibles`) : `Disponible · ${st} en existencia`;
+    let precioTxt = precioHTML(p.precio), botonTxt = "", panel = "", admVar = "";
+    if (vari) {
+      const col = p.modo === "colores";
+      const conStock = p.variantes.filter(v => (Number(v.stock)||0) > 0).length;
+      stTxt = !conStock ? "Agotado" : col ? `${conStock} ${conStock===1?"color disponible":"colores disponibles"}` : `${conStock} ${conStock===1?"presentación disponible":"presentaciones disponibles"}`;
+      if (!col) {
+        const precios = p.variantes.map(v => Number(v.precio)||0);
+        const min = Math.min(...precios), max = Math.max(...precios);
+        precioTxt = (min !== max ? `<span class="desde">Desde</span>` : "") + precioHTML(min);
+      }
+      const abierto = abiertos.has(p.id);
+      botonTxt = `<button class="agregar" data-opciones="${p.id}" ${conStock?"":"disabled"} aria-expanded="${abierto}">${!conStock ? "Agotado" : (abierto ? (col ? "Ocultar colores" : "Ocultar presentaciones") : (col ? "Elegir color" : "Elegir presentación"))}</button>`;
+      if (abierto) panel = `<div class="vars ${col?"col":"pres"}">` + p.variantes.map(v => {
+        const k = p.id + "~" + v.id, c = carrito[k]||0, disp = Number(v.stock)||0, lleno = c >= disp;
+        return `<button class="var" data-addv="${p.id}" data-vid="${v.id}" ${disp<=0||lleno?"disabled":""} aria-label="${esc(v.nombre)}">
+          ${col ? `<i style="background:${esc(v.color||"#ccc")}"></i>` : ""}<span>${esc(v.nombre)}</span>
+          ${!col ? `<b>${mxn(v.precio)}</b>` : ""}${disp<=0 ? `<small>Agotado</small>` : c ? `<em>${c}</em>` : ""}</button>`;
+      }).join("") + `</div>`;
+      admVar = `<div class="varstock">${p.variantes.map(v => `<span class="${(Number(v.stock)||0)<=0?"cero":""}">${col?`<i style="background:${esc(v.color||"#ccc")}"></i>`:""}${esc(v.nombre)}${!col?` · ${mxn(v.precio)}`:""}: <b>${Number(v.stock)||0}</b></span>`).join("")}</div>`;
+    }
     const bs = borradorStock[p.id] ?? st;
     return `<article class="prod ${st<=0?"agotado":""}">
       <div class="fotos" data-car="${p.id}">${fotos.map((f,i)=>`<img src="${f}" alt="${esc(p.nombre)} foto ${i+1}" loading="lazy" data-ver="${p.id}" data-i="${i}">`).join("")}</div>
@@ -860,14 +944,14 @@ function pintarProductos(lista, sinResultados){
       <div class="info">
         ${p._pend?'<span class="sube">Subiendo…</span>':''}
         <h3>${esc(p.nombre)}</h3>
-        <div class="precio">${precioHTML(p.precio)}</div>
+        <div class="precio">${precioTxt}</div>
         <div class="stock ${stCls}">${stTxt}</div>
         ${p.caracteristicas?`<p class="carac" id="c-${p.id}">${esc(p.caracteristicas)}</p>${p.caracteristicas.length>90||p.caracteristicas.split("\n").length>3?`<button class="mas" data-mas="${p.id}">Ver más</button>`:""}`:""}
         ${enCar?`<div class="encarrito">${modoArreglo ? "En tu arreglo" : "En tu carrito"}: ${enCar}</div>`:""}
-        <button class="agregar" data-add="${p.id}" ${lleno?"disabled":""}><b>+</b>${st<=0?"Agotado":(lleno?"Sin más unidades":"Agregar al carrito")}</button>
+        ${vari ? botonTxt + panel : `<button class="agregar" data-add="${p.id}" ${lleno?"disabled":""}><b>+</b>${st<=0?"Agotado":(lleno?"Sin más unidades":"Agregar al carrito")}</button>`}
         <div class="adm">
-          <div class="paso"><button data-st="-1" data-id="${p.id}" aria-label="Restar">−</button><input type="number" inputmode="numeric" min="0" value="${bs}" data-stin="${p.id}" aria-label="Stock"><button data-st="1" data-id="${p.id}" aria-label="Sumar">+</button></div>
-          <div class="fila"><button class="btn verde" data-savest="${p.id}" ${bs==st?"disabled":""}>Guardar stock</button><button class="btn" data-edit="${p.id}">Editar</button></div>
+          ${vari ? admVar + `<button class="btn" data-edit="${p.id}">Editar</button>` : `<div class="paso"><button data-st="-1" data-id="${p.id}" aria-label="Restar">−</button><input type="number" inputmode="numeric" min="0" value="${bs}" data-stin="${p.id}" aria-label="Stock"><button data-st="1" data-id="${p.id}" aria-label="Sumar">+</button></div>
+          <div class="fila"><button class="btn verde" data-savest="${p.id}" ${bs==st?"disabled":""}>Guardar stock</button><button class="btn" data-edit="${p.id}">Editar</button></div>`}
         </div>
       </div>
     </article>`;
@@ -968,12 +1052,21 @@ function abrirCajon(id){
   editCat = {id: id||null, nuevoId: id ? null : "cat_" + nuevoId(), portada: c ? (c.portada||"") : ""};
   $("#catTit").textContent = c ? "Editar cajón" : "Nuevo cajón";
   $("#catNombre").value = c ? c.nombre : "";
+  $("#catModo").value = c && c.modo ? c.modo : "normal";
+  ayudaCajon();
   $("#catError").textContent = "";
   $("#catEliminar").style.display = c ? "block" : "none";
   $("#catEliminar").textContent = "Eliminar cajón"; $("#catEliminar").dataset.confirma = "";
   $("#catGuardar").disabled = false; $("#catGuardar").textContent = "Guardar cajón";
   pintarPortada(); abrir("#hCat");
 }
+function ayudaCajon(){
+  const m = $("#catModo").value;
+  $("#catAyuda").textContent = m === "colores" ? "Ideal para papel china, crepé, foami… Cada producto tendrá un precio y una lista de colores; el cliente toca “Elegir color” y escoge." :
+    m === "presentaciones" ? "Ideal para resistol, pinturas, listones… Cada producto tendrá varias presentaciones (por ejemplo 30 ml y 250 ml), cada una con su precio." :
+    "Cada producto con un solo precio y stock.";
+}
+$("#catModo").addEventListener("change", ayudaCajon);
 function pintarPortada(){
   const el = $("#catPortada"), f = editCat.portada;
   el.classList.toggle("con", !!f);
@@ -992,7 +1085,7 @@ $("#catGuardar").onclick = async () => {
   btn.disabled = true; btn.textContent = "Guardando…"; err.textContent = "";
   const id = editCat.id || editCat.nuevoId;
   const previo = categorias.find(x=>x.id===id);
-  const data = {tipo:"categoria", nombre, portada:editCat.portada, orden: previo ? (previo.orden||0) : Date.now(), actualizado:ahora()};
+  const data = {tipo:"categoria", nombre, portada:editCat.portada, modo:$("#catModo").value, orden: previo ? (previo.orden||0) : Date.now(), actualizado:ahora()};
   try {
     await confirmar([wGuardar("brio_config", id, data)], null, 60000);
     const i = categorias.findIndex(x=>x.id===id);
@@ -1092,7 +1185,7 @@ function renderCarrito(){
     pie.innerHTML = `<button class="btn rosa ancho" data-cerrar>Seguir viendo el catálogo</button>`;
     return;
   }
-  const ids = Object.keys(carrito).filter(id=>prod(id));
+  const ids = Object.keys(carrito).filter(k=>linea(k));
   if (!ids.length) {
     pasoCarrito = "lista";
     $("#hCarTit").textContent = modoArreglo ? "Tu arreglo" : "Tu carrito";
@@ -1104,9 +1197,9 @@ function renderCarrito(){
   if (pasoCarrito === "lista") {
     $("#hCarTit").textContent = modoArreglo ? "Tu arreglo" : "Tu carrito";
     const aviso = (modoArreglo ? `<p class="arrnota">Estos elementos se usarán para armar tu arreglo.</p>` : "") + (avisoCarrito ? `<p class="error" style="margin:0 0 6px">${esc(avisoCarrito)}</p>` : "");
-    cu.innerHTML = aviso + ids.map(id => { const p=prod(id), c=carrito[id]; return `<div class="item">
+    cu.innerHTML = aviso + ids.map(id => { const l=linea(id), p=l.p, c=carrito[id]; return `<div class="item">
       <img src="${p.thumb||(p.imagenes||[])[0]||""}" alt="">
-      <div class="d"><div class="n">${esc(p.nombre)}</div><div class="s">${mxn(p.precio)} × ${c} ${c===1?"unidad":"unidades"}</div><div class="sub">${mxn(p.precio*c)}</div></div>
+      <div class="d"><div class="n">${esc(p.nombre)}</div>${l.v ? `<div class="vtag">${p.modo==="colores"?`<i style="background:${esc(l.v.color||"#ccc")}"></i>`:""}${esc(l.etiqueta)}</div>` : ""}<div class="s">${mxn(l.precio)} × ${c} ${c===1?"unidad":"unidades"}</div><div class="sub">${mxn(l.precio*c)}</div></div>
       <button class="menos" data-menos="${id}" aria-label="Quitar uno">−</button></div>`; }).join("");
     pie.innerHTML = `<div class="total"><span>${modoArreglo ? "Total de tu arreglo" : "Total a pagar"}</span><strong>${mxn(total)}</strong></div>
       <button class="btn prim ancho" id="aDatos">${modoArreglo ? "Pedir mi arreglo" : "Hacer pedido"}</button>`;
@@ -1137,7 +1230,10 @@ async function enviarPedido(btn){
   if (!fecha) return err.textContent = "Elige la fecha de entrega.";
   if (fecha < hoyISO()) return err.textContent = "La fecha de entrega no puede ser anterior a hoy.";
   err.textContent = ""; btn.disabled = true; btn.textContent = "Enviando…";
-  const lineas = Object.entries(carrito).filter(([id])=>prod(id));
+  const lineas = Object.entries(carrito).filter(([k])=>linea(k));
+  const porProd = {};
+  lineas.forEach(([k,c]) => { const [pid, vid] = k.split("~"); (porProd[pid] = porProd[pid] || []).push({vid, c}); });
+  const pids = Object.keys(porProd);
   const pedidoId = nuevoId();
   try {
     let res = null, ultimoError = null;
@@ -1145,18 +1241,34 @@ async function enviarPedido(btn){
     // modificó esos datos en medio (si alguien sí, se vuelve a leer y reintenta).
     for (let intento = 0; intento < 5 && !res; intento++) {
       const [cont] = await leerVarios("brio_config", ["contador"]);
-      const docs = await leerVarios(COL_P, lineas.map(([id])=>id));
-      const items = [];
+      const docs = await leerVarios(COL_P, pids);
+      const items = [], cambios = [];
       docs.forEach((d,k) => {
-        const cant = lineas[k][1];
         if (!d) throw new Error("AGOTADO|Un producto ya no está disponible");
-        if ((d.stock||0) < cant) throw new Error(`AGOTADO|Solo quedan ${d.stock||0} de ${d.nombre}`);
-        items.push({id:d.id, nombre:d.nombre, precio:Number(d.precio)||0, cant, thumb:d.thumb||""});
+        const ls = porProd[pids[k]];
+        if (esVar(d)) {
+          const vs = d.variantes.map(v => ({...v}));
+          ls.forEach(l => {
+            const v = vs.find(x => x.id === l.vid);
+            if (!v) throw new Error(`AGOTADO|Una opción de ${d.nombre} ya no está disponible`);
+            if ((Number(v.stock)||0) < l.c) throw new Error(`AGOTADO|Solo quedan ${Number(v.stock)||0} de ${d.nombre} · ${v.nombre}`);
+            v.stock = (Number(v.stock)||0) - l.c;
+            items.push({id:d.id, vid:v.id, variante:v.nombre, ...(d.modo==="colores" && v.color ? {color:v.color} : {}), nombre:d.nombre,
+                        precio: d.modo === "presentaciones" ? Number(v.precio)||0 : Number(d.precio)||0, cant:l.c, thumb:d.thumb||""});
+          });
+          cambios.push(wGuardar(COL_P, d.id, {variantes:vs, stock:vs.reduce((a,v)=>a+(Number(v.stock)||0),0)}, {campos:["variantes","stock"], version:d._ver}));
+        } else {
+          const l = ls.find(x => !x.vid);
+          if (!l || ls.length > 1) throw new Error(`AGOTADO|${d.nombre} cambió, vuelve a elegirlo`);
+          if ((d.stock||0) < l.c) throw new Error(`AGOTADO|Solo quedan ${d.stock||0} de ${d.nombre}`);
+          items.push({id:d.id, nombre:d.nombre, precio:Number(d.precio)||0, cant:l.c, thumb:d.thumb||""});
+          cambios.push(wGuardar(COL_P, d.id, {stock:(d.stock||0)-l.c}, {campos:["stock"], version:d._ver}));
+        }
       });
       const total = Math.round(items.reduce((a,i)=>a+i.precio*i.cant,0)*100)/100;
       const folio = (cont ? (Number(cont.n)||0) : 0) + 1;
       const pedido = {folio, nombre, telefono, fechaEntrega:fecha, items, total, estado:"pendiente", creado:ahora(), ...(esArreglo ? {tipo:"arreglo", indicaciones} : {})};
-      const writes = docs.map((d,k) => wGuardar(COL_P, d.id, {stock:(d.stock||0)-lineas[k][1]}, {campos:["stock"], version:d._ver}));
+      const writes = cambios;
       writes.push(wGuardar("brio_config","contador",{n:folio}, cont ? {campos:["n"], version:cont._ver} : {existe:false}));
       writes.push(wGuardar(COL_O, pedidoId, pedido));
       try { await confirmar(writes); res = pedido; }
@@ -1276,7 +1388,7 @@ function renderPedidos(){
         <div class="datos"><a href="tel:${esc(o.telefono)}">${esc(o.telefono)}</a> · <a href="https://wa.me/52${esc(o.telefono)}" target="_blank" rel="noopener">WhatsApp</a></div>
         <div class="datos">Entrega: <b style="color:var(--tinta)">${fechaBonita(o.fechaEntrega)}</b></div></div>
         <span class="estado ${o.estado}">${nombres[o.estado]}</span></div>
-      <div class="its">${(o.items||[]).map(i=>`<div class="it">${i.thumb?`<img src="${i.thumb}" alt="">`:""}<span>${i.cant} × ${esc(i.nombre)}</span><b>${mxn(i.precio*i.cant)}</b></div>`).join("")}</div>
+      <div class="its">${(o.items||[]).map(i=>`<div class="it">${i.thumb?`<img src="${i.thumb}" alt="">`:""}<span>${i.cant} × ${esc(i.nombre)}${i.variante ? ` <span class="vtag">${i.color?`<i style="background:${esc(i.color)}"></i>`:""}${esc(i.variante)}</span>` : ""}</span><b>${mxn(i.precio*i.cant)}</b></div>`).join("")}</div>
       ${o.indicaciones ? `<div class="indic"><b>Indicaciones:</b> ${esc(o.indicaciones)}</div>` : ""}
       <div class="tt"><span>Total</span><span>${mxn(o.total)}</span></div>
       ${o.estado==="pendiente"?`<div class="fila"><button class="btn peligro" data-cancelar="${o.id}">Cancelado</button><button class="btn verde" data-entregar="${o.id}">Entregado</button></div>`:""}
@@ -1295,11 +1407,27 @@ async function cancelar(id, btn){
   const o = pedidos.find(x=>x.id===id); if (!o || o.estado!=="pendiente") return;
   btn.disabled = true; btn.textContent = "Guardando…";
   try {
-    const ids = (o.items||[]).map(i=>i.id);
-    const existen = await leerVarios(COL_P, ids);
-    const writes = (o.items||[]).filter((i,k)=>existen[k]).map(i => wSumar(COL_P, i.id, "stock", i.cant));
-    writes.push(wGuardar(COL_O, id, {estado:"cancelado", cerrado:ahora()}, {campos:["estado","cerrado"], existe:true}));
-    await confirmar(writes);
+    const ids = [...new Set((o.items||[]).map(i=>i.id))];
+    let hecho = false;
+    for (let intento = 0; intento < 5 && !hecho; intento++) {
+      const docs = await leerVarios(COL_P, ids);
+      const writes = [];
+      docs.forEach((d,k) => {
+        if (!d) return;
+        const its = o.items.filter(i => i.id === ids[k]);
+        if (esVar(d)) {
+          const vs = d.variantes.map(v => ({...v}));
+          its.forEach(i => { const v = vs.find(x => x.id === i.vid); if (v) v.stock = (Number(v.stock)||0) + i.cant; });
+          writes.push(wGuardar(COL_P, d.id, {variantes:vs, stock:vs.reduce((a,v)=>a+(Number(v.stock)||0),0)}, {campos:["variantes","stock"], version:d._ver}));
+        } else {
+          const n = its.filter(i => !i.vid).reduce((a,i)=>a+i.cant,0);
+          if (n) writes.push(wGuardar(COL_P, d.id, {stock:(Number(d.stock)||0)+n}, {campos:["stock"], version:d._ver}));
+        }
+      });
+      writes.push(wGuardar(COL_O, id, {estado:"cancelado", cerrado:ahora()}, {campos:["estado","cerrado"], existe:true}));
+      try { await confirmar(writes); hecho = true; }
+      catch(e) { if (e.code !== "failed-precondition" || intento === 4) throw e; }
+    }
     o.estado = "cancelado"; renderPedidos(); renderBarra(); cargarCatalogo(); toast("✓ Cancelado · stock devuelto");
   } catch(e) { console.error(e); btn.disabled = false; btn.textContent = "Cancelado"; toast("Sin conexión, toca otra vez"); }
 }
@@ -1346,17 +1474,56 @@ function abrirProducto(id){
   $("#pPrecio").value = p ? p.precio : "";
   $("#pStock").value = p ? p.stock : "";
   $("#pCarac").value = p ? (p.caracteristicas||"") : "";
+  edit.vars = p && esVar(p) ? p.variantes.map(v => ({...v})) : [];
   const sel = $("#pCat");
   $("#pCatCampo").style.display = categorias.length ? "block" : "none";
   sel.innerHTML = `<option value="">Sin cajón (Más productos)</option>` + categorias.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join("");
   const actual = p ? (p.categoria||"") : (vista && vista!=="_sin" && vista!=="_todos" ? vista : (categorias[0] ? categorias[0].id : ""));
   sel.value = categorias.some(c=>c.id===actual) ? actual : "";
+  const catSel = categorias.find(c => c.id === sel.value);
+  $("#pModo").value = p ? (esVar(p) ? p.modo : "simple") : modoDeCajon(catSel);
+  renderVarEd();
   $("#pError").textContent = "";
   $("#pEliminar").style.display = p ? "block" : "none";
   $("#pGuardar").disabled = false; $("#pGuardar").textContent = "Guardar producto";
   $("#prog").classList.remove("on"); $("#progI").style.width = "0";
   renderFotosAdm(); abrir("#hProd");
 }
+const COLORES_RAPIDOS = [["Rojo","#E53935"],["Rosa","#F48FB1"],["Rosa mexicano","#E4007C"],["Fucsia","#D81B60"],["Morado","#8E24AA"],["Lila","#C5A3E0"],["Azul","#1E88E5"],["Azul cielo","#81D4FA"],["Turquesa","#26C6DA"],["Verde","#43A047"],["Verde limón","#C0CA33"],["Amarillo","#FDD835"],["Naranja","#FB8C00"],["Café","#795548"],["Beige","#E8D8B8"],["Blanco","#FFFFFF"],["Gris","#9E9E9E"],["Negro","#212121"],["Dorado","#D4AF37"],["Plateado","#C0C0C0"]];
+const modoDeCajon = c => c && (c.modo === "colores" || c.modo === "presentaciones") ? c.modo : "simple";
+function renderVarEd(){
+  const m = $("#pModo").value, box = $("#pVar");
+  const col = m === "colores", pres = m === "presentaciones";
+  $("#pStockCampo").style.display = m === "simple" ? "" : "none";
+  $("#pPrecioCampo").style.display = pres ? "none" : "";
+  $("#pPrecioTxt").textContent = col ? "Precio por pieza (MXN)" : "Precio (MXN)";
+  $("#pDos").classList.toggle("uno", m !== "simple");
+  if (m === "simple") { box.innerHTML = ""; box.style.display = "none"; return; }
+  box.style.display = "";
+  if (pres && !edit.vars.length) edit.vars.push({id:"v"+nuevoId().slice(0,8), nombre:"", precio:"", stock:""});
+  const usados = new Set(edit.vars.map(v => normal(v.nombre)));
+  box.innerHTML = `<div class="vtit">${col ? "Colores disponibles" : "Presentaciones"}</div>`
+    + (col ? `<div class="vrap"><small>Toca para agregar rápido:</small><div>${COLORES_RAPIDOS.filter(([n]) => !usados.has(normal(n))).map(([n,h]) => `<button type="button" data-vquick="${n}|${h}"><i style="background:${h}"></i>${n}</button>`).join("")}</div></div>` : "")
+    + (edit.vars.length ? `<div class="vhead ${col?"col":"pres"}">${col ? "<span></span><span>Color</span>" : "<span>Presentación</span><span>Precio</span>"}<span>Stock</span><span></span></div>` : "")
+    + edit.vars.map((v,i) => `<div class="vrow ${col?"col":"pres"}">
+        ${col ? `<input type="color" value="${esc(v.color||"#F48FB1")}" data-vi="${i}" data-vf="color" aria-label="Tono">` : ""}
+        <input value="${esc(v.nombre)}" data-vi="${i}" data-vf="nombre" maxlength="40" placeholder="${col ? "Nombre del color" : "Ej. 250 ml"}" aria-label="${col?"Color":"Presentación"}">
+        ${pres ? `<input type="number" inputmode="decimal" min="0" step="0.5" value="${esc(v.precio)}" data-vi="${i}" data-vf="precio" placeholder="$" aria-label="Precio">` : ""}
+        <input type="number" inputmode="numeric" min="0" step="1" value="${esc(v.stock)}" data-vi="${i}" data-vf="stock" placeholder="0" aria-label="Stock">
+        <button type="button" class="vdel" data-vdel="${i}" aria-label="Quitar">×</button>
+      </div>`).join("")
+    + `<button type="button" class="btn vadd" data-vadd="1">+ Agregar ${col ? "otro color" : "presentación"}</button>`;
+}
+$("#pModo").addEventListener("change", renderVarEd);
+$("#pCat").addEventListener("change", () => { if (!edit.id && !edit.vars.length) { $("#pModo").value = modoDeCajon(categorias.find(c => c.id === $("#pCat").value)); renderVarEd(); } });
+$("#pVar").addEventListener("input", e => { const i = e.target.dataset.vi, f = e.target.dataset.vf; if (i !== undefined && f) edit.vars[i][f] = e.target.value; });
+$("#pVar").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const col = $("#pModo").value === "colores";
+  if (b.dataset.vquick) { const [n,h] = b.dataset.vquick.split("|"); edit.vars.push({id:"v"+nuevoId().slice(0,8), nombre:n, color:h, stock:""}); renderVarEd(); const ins = $("#pVar").querySelectorAll('[data-vf="stock"]'); if (ins.length) ins[ins.length-1].focus(); return; }
+  if (b.dataset.vadd) { edit.vars.push(col ? {id:"v"+nuevoId().slice(0,8), nombre:"", color:"#F48FB1", stock:""} : {id:"v"+nuevoId().slice(0,8), nombre:"", precio:"", stock:""}); renderVarEd(); const ins = $("#pVar").querySelectorAll('[data-vf="nombre"]'); if (ins.length) ins[ins.length-1].focus(); return; }
+  if (b.dataset.vdel !== undefined) { edit.vars.splice(Number(b.dataset.vdel), 1); renderVarEd(); return; }
+});
 function renderFotosAdm(){
   const f = edit.fotos;
   $("#fcount").textContent = `(${f.length} de ${MAX_FOTOS})`;
@@ -1377,14 +1544,37 @@ function renderFotosAdm(){
 }
 async function guardarProducto(){
   const nombre = $("#pNombre").value.trim();
-  const precio = parseFloat($("#pPrecio").value);
-  const stock = parseInt($("#pStock").value,10);
+  const modo = $("#pModo").value;
+  let precio = parseFloat($("#pPrecio").value);
+  let stock = parseInt($("#pStock").value,10);
   const caracteristicas = $("#pCarac").value.trim();
   const err = $("#pError");
   if (!edit.fotos.length) return err.textContent = "Agrega al menos una foto.";
   if (!nombre) return err.textContent = "Escribe el nombre del producto.";
-  if (!(precio >= 0)) return err.textContent = "Escribe un precio válido.";
-  if (!(stock >= 0)) return err.textContent = "Escribe las unidades en stock (0 o más).";
+  let variantes = null;
+  if (modo === "simple") {
+    if (!(precio >= 0)) return err.textContent = "Escribe un precio válido.";
+    if (!(stock >= 0)) return err.textContent = "Escribe las unidades en stock (0 o más).";
+  } else {
+    const col = modo === "colores";
+    if (col && !(precio >= 0)) return err.textContent = "Escribe el precio por pieza.";
+    const vs = edit.vars.map(v => ({...v, nombre:String(v.nombre||"").trim()})).filter(v => v.nombre || String(v.stock||"").trim() || String(v.precio||"").trim());
+    if (!vs.length) return err.textContent = col ? "Agrega al menos un color." : "Agrega al menos una presentación.";
+    const vistos = new Set();
+    for (const v of vs) {
+      if (!v.nombre) return err.textContent = col ? "Escribe el nombre de cada color." : "Escribe el nombre de cada presentación (por ejemplo 250 ml).";
+      if (vistos.has(normal(v.nombre))) return err.textContent = `“${v.nombre}” está repetido.`;
+      vistos.add(normal(v.nombre));
+      const st = parseInt(v.stock,10);
+      if (!(st >= 0)) return err.textContent = `Escribe el stock de “${v.nombre}” (0 o más).`;
+      if (!col && !(parseFloat(v.precio) >= 0)) return err.textContent = `Escribe el precio de “${v.nombre}”.`;
+    }
+    variantes = vs.map(v => col
+      ? {id:v.id, nombre:v.nombre, color:v.color||"#F48FB1", stock:parseInt(v.stock,10)}
+      : {id:v.id, nombre:v.nombre, precio:Math.round(parseFloat(v.precio)*100)/100, stock:parseInt(v.stock,10)});
+    stock = variantes.reduce((a,v)=>a+v.stock,0);
+    if (!col) precio = Math.min(...variantes.map(v=>v.precio));
+  }
   const btn = $("#pGuardar"); btn.disabled = true; err.textContent = "";
   $("#pEliminar").disabled = true;
   const pid = edit.id || edit.nuevoId;
@@ -1412,15 +1602,16 @@ async function guardarProducto(){
     btn.textContent = "Publicando…";
     const thumb = await thumbCuadrado(edit.fotos[0].data);
     const ids = edit.fotos.map(f=>f.id);
-    const data = {nombre, precio:Math.round(precio*100)/100, stock, caracteristicas, categoria:$("#pCat").value||"", fotos:ids, thumb, actualizado:ahora()};
+    const data = {nombre, precio:Math.round(precio*100)/100, stock, caracteristicas, categoria:$("#pCat").value||"", modo, fotos:ids, thumb, actualizado:ahora(), ...(variantes ? {variantes} : {})};
     if (!edit.id) { data.creado = ahora(); data.alta = Date.now(); }
     fotosCache[pid] = edit.fotos.map(f=>f.data);
-    await confirmar([wGuardar(COL_P, pid, data, {campos:[...Object.keys(data), "imagenes"]})]);
+    await confirmar([wGuardar(COL_P, pid, data, {campos:[...new Set([...Object.keys(data), "imagenes", "variantes"])]})]);
     hechos++; avanza();
     const quitar = (edit.originales||[]).filter(fid => !ids.includes(fid));
     if (quitar.length) confirmar(quitar.map(fid => wBorrar(COL_F, fid))).catch(()=>{});
     const local = {id:pid, ...data}; const i = productos.findIndex(x=>x.id===pid);
-    if (i >= 0) productos[i] = {...productos[i], ...local}; else productos.unshift(local);
+    if (i >= 0) { productos[i] = {...productos[i], ...local}; if (!variantes) delete productos[i].variantes; } else productos.unshift(local);
+    ajustarCarritoAlStock();
     cargado = true;
     delete borradorStock[pid];
     const eraNuevo = !edit.id;
@@ -1477,6 +1668,16 @@ document.addEventListener("click", e => {
     carrito[d.add] = c+1; guardarCarrito();
     renderCatalogo(); renderBarra();
     const nb = document.querySelector(`[data-add="${d.add}"]`); if (nb) nb.classList.add("pum");
+    return;
+  }
+  if (d.opciones) { abiertos.has(d.opciones) ? abiertos.delete(d.opciones) : abiertos.add(d.opciones); renderCatalogo(); return; }
+  if (d.addv) {
+    const k = d.addv + "~" + d.vid, l = linea(k); if (!l) return;
+    const c = carrito[k]||0;
+    if (c >= l.disp) return toast(`Solo hay ${l.disp} de ${l.etiqueta}`);
+    carrito[k] = c+1; guardarCarrito();
+    renderCatalogo(); renderBarra();
+    toast(`${modoArreglo ? "Agregado a tu arreglo" : "Agregado"}: ${l.p.nombre} · ${l.etiqueta}`);
     return;
   }
   if (d.menos) {
