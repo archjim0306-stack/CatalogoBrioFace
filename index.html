@@ -464,6 +464,11 @@ body.admin .vars{display:none}
 .vrow input[type=color]{padding:2px;height:40px;cursor:pointer}
 .vdel{width:34px;height:34px;border-radius:50%;border:1px solid #D5D9D9;background:#fff;color:var(--rojo);font-size:18px;font-weight:600;line-height:1}
 .vadd{width:100%;margin-top:4px}
+
+/* Departamentos */
+.cajon.dep .rot small{color:var(--link);font-weight:600}
+.cajon.dep::after{content:"Ver cajones"}
+body.admin .cajon .rot{padding-right:62px}
 </style>
 </head>
 <body>
@@ -484,7 +489,7 @@ body.admin .vars{display:none}
   <div id="encab"></div>
   <div class="grid" id="grid"></div>
   <div class="aviso" id="aviso">Cargando catálogo…</div>
-  <div class="version">v17</div>
+  <div class="version">v18</div>
 </main>
 
 <button class="nuevo" id="nuevo">+ Nuevo producto</button>
@@ -547,8 +552,9 @@ body.admin .vars{display:none}
   <div class="cuerpo">
     <label class="campo" style="margin-top:0">Portada</label>
     <label class="portadaadm" id="catPortada"><span>+ Elegir foto</span><input type="file" accept="image/*" id="catFile"></label>
-    <label class="campo">Nombre del cajón<input id="catNombre" maxlength="40" placeholder="Dulces, Hot Wheels, Peluches…"></label>
-    <label class="campo">Tipo de cajón<select id="catModo">
+    <label class="campo"><span id="catNomTxt">Nombre del cajón</span><input id="catNombre" maxlength="40" placeholder="Dulces, Hot Wheels, Peluches…"></label>
+    <label class="campo" id="catDepCampo">Departamento<select id="catDep"></select></label>
+    <label class="campo" id="catModoCampo">Tipo de cajón<select id="catModo">
       <option value="normal">Productos normales</option>
       <option value="colores">Producto con diferentes variantes (colores)</option>
       <option value="presentaciones">Producto con diferentes presentaciones (tamaños)</option>
@@ -650,6 +656,8 @@ try { modoArreglo = localStorage.getItem("brio_modo") === "arreglo"; } catch(e){
 const normal = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 let relojPedidos = null;
 let categorias = [];         // cajones
+let departamentos = [];      // agrupan cajones
+let exModo = "productos";    // hoja de existentes: "productos" o "cajones"
 let vista = null;            // null = portada de cajones, id de cajón, "_todos" o "_sin"
 let editCat = null;
 const fotosCache = {};      // {idProducto: [dataURL]}
@@ -789,8 +797,9 @@ async function cargarCatalogo(){
     const [prods, conf] = await Promise.all([listar(COL_P), listar("brio_config")]);
     productos = prods.sort((a,b)=>tiempo(b)-tiempo(a));
     categorias = conf.filter(c=>c.tipo==="categoria").sort((a,b)=>(a.orden||0)-(b.orden||0));
+    departamentos = conf.filter(c=>c.tipo==="departamento").sort((a,b)=>(a.orden||0)-(b.orden||0));
     visitas = conf.find(c=>c.id==="visitas") || visitas;
-    if (vista && vista!=="_sin" && vista!=="_todos" && !categorias.some(c=>c.id===vista)) vista = null;
+    if (vista && vista.startsWith("d:") ? !departamentos.some(d=>"d:"+d.id===vista) : (vista && vista!=="_sin" && vista!=="_todos" && !categorias.some(c=>c.id===vista))) vista = null;
     cargado = true;
     ajustarCarritoAlStock();
     renderCatalogo(); renderBarra();
@@ -834,14 +843,57 @@ async function cargarFotos(p){
 /* ===== Catálogo ===== */
 const idsCat = () => new Set(categorias.map(c=>c.id));
 const sinCajon = () => { const ids = idsCat(); return productos.filter(p => !p.categoria || !ids.has(p.categoria)); };
+const depDe = c => c && c.departamento && departamentos.some(d => d.id === c.departamento) ? c.departamento : "";
+const cajonesDe = depId => categorias.filter(c => depDe(c) === depId);
+const cuentaCajon = id => productos.filter(p => p.categoria === id).length;
+const cajonVisible = c => admin || cuentaCajon(c.id) > 0;
+const depVisible = d => admin || cajonesDe(d.id).some(cajonVisible);
+const esDepVista = v => typeof v === "string" && v.startsWith("d:");
+function padreDe(v){
+  if (esDepVista(v) || !v) return null;
+  const c = categorias.find(x => x.id === v);
+  return c && depDe(c) ? "d:" + depDe(c) : null;
+}
+function tileCajon(c){
+  const n = cuentaCajon(c.id);
+  return `<div class="cajon" role="button" tabindex="0" data-cat="${c.id}">
+      ${c.portada?`<img src="${c.portada}" alt="">`:`<div class="sinfoto">${esc((c.nombre||"?")[0])}</div>`}
+      <div class="rot"><b>${esc(c.nombre)}</b><small>${n} ${n===1?"producto":"productos"}</small></div>
+      <button class="editcat" data-editcat="${c.id}">Editar</button>
+    </div>`;
+}
+function tileDep(d){
+  const n = cajonesDe(d.id).filter(cajonVisible).length;
+  return `<div class="cajon dep" role="button" tabindex="0" data-cat="d:${d.id}">
+      ${d.portada?`<img src="${d.portada}" alt="">`:`<div class="sinfoto">${esc((d.nombre||"?")[0])}</div>`}
+      <div class="rot"><b>${esc(d.nombre)}</b><small>Departamento · ${n} ${n===1?"cajón":"cajones"}</small></div>
+      <button class="editcat" data-editdep="${d.id}">Editar</button>
+    </div>`;
+}
+function renderDepartamento(){
+  const g = $("#grid"), av = $("#aviso");
+  const dep = departamentos.find(d => "d:" + d.id === vista); if (!dep) { vista = null; return renderCajones(); }
+  $("#encab").innerHTML = `<div class="encab"><button class="volver" data-volver="1">← Inicio</button><h2>${esc(dep.nombre)}</h2></div>`
+    + `<div class="accadm"><button class="btn rosa" data-nuevacat="1">+ Cajón nuevo</button><button class="btn prim" data-cajexist="1">+ Cajón existente</button></div>`;
+  const lista = cajonesDe(dep.id).filter(cajonVisible);
+  g.className = "cajones";
+  if (!lista.length) {
+    g.innerHTML = ""; av.style.display = "block";
+    av.textContent = admin ? "Este departamento está vacío. Usa “+ Cajón nuevo” o “+ Cajón existente”." : "Pronto habrá productos en este departamento.";
+    return;
+  }
+  av.style.display = "none";
+  g.innerHTML = lista.map(tileCajon).join("");
+}
 function productosVista(){
   if (!categorias.length || vista === "_todos") return productos;
   if (vista === "_sin") return sinCajon();
   return productos.filter(p => p.categoria === vista);
 }
 function irA(v){
+  const prev = vista;
   vista = v;
-  try { if (v) history.pushState({brioVista:v}, ""); } catch(e){}
+  try { if (v) history.pushState({brioVista:v, brioPrev:prev || ""}, ""); } catch(e){}
   renderCatalogo(); window.scrollTo(0,0);
 }
 window.addEventListener("popstate", e => {
@@ -853,24 +905,23 @@ function renderCajones(){
   $("#encab").innerHTML = bannerArreglo();
   av.style.display = "none";
   g.className = "cajones";
-  const cuenta = id => productos.filter(p=>p.categoria===id).length;
   const sin = sinCajon();
-  g.innerHTML = categorias.filter(c => admin || cuenta(c.id) > 0).map(c => `<div class="cajon" role="button" tabindex="0" data-cat="${c.id}">
-      ${c.portada?`<img src="${c.portada}" alt="">`:`<div class="sinfoto">${esc((c.nombre||"?")[0])}</div>`}
-      <div class="rot"><b>${esc(c.nombre)}</b><small>${cuenta(c.id)} ${cuenta(c.id)===1?"producto":"productos"}</small></div>
-      <button class="editcat" data-editcat="${c.id}">Editar</button>
-    </div>`).join("")
+  g.innerHTML = departamentos.filter(depVisible).map(tileDep).join("")
+    + cajonesDe("").filter(cajonVisible).map(tileCajon).join("")
     + (sin.length ? `<div class="cajon" role="button" tabindex="0" data-cat="_sin"><div class="sinfoto">★</div><div class="rot"><b>Más productos</b><small>${sin.length} ${sin.length===1?"producto":"productos"}</small></div></div>` : "")
+    + `<div class="cajon nuevocat" role="button" tabindex="0" data-nuevodep="1"><span><span><b>+</b>Nuevo departamento</span></span></div>`
     + `<div class="cajon nuevocat" role="button" tabindex="0" data-nuevacat="1"><span><span><b>+</b>Nuevo cajón</span></span></div>`;
 }
 function renderNav(){
   const nav = $("#nav");
-  if (!categorias.length && admin) { nav.style.display = "none"; return; }
+  if (!categorias.length && !departamentos.length && admin) { nav.style.display = "none"; return; }
   nav.style.display = "";
-  const cuenta = id => productos.filter(p=>p.categoria===id).length;
   const sin = sinCajon().length;
-  const chip = (id, txt) => `<button data-navcat="${id}" class="${(vista||"")===id && !busqueda ? "on" : ""}">${esc(txt)}</button>`;
-  nav.innerHTML = chip("", "Inicio") + (admin ? "" : `<button class="armar" data-armar="1">${modoArreglo ? "Mi arreglo" : "Armar arreglo"}</button>`) + categorias.filter(c => admin || cuenta(c.id) > 0).map(c => chip(c.id, c.nombre)).join("") + (sin ? chip("_sin", "Más productos") : "");
+  const activo = busqueda ? "" : (padreDe(vista) || vista || "");
+  const chip = (id, txt) => `<button data-navcat="${id}" class="${activo===id ? "on" : ""}">${esc(txt)}</button>`;
+  nav.innerHTML = chip("", "Inicio") + (admin ? "" : `<button class="armar" data-armar="1">${modoArreglo ? "Mi arreglo" : "Armar arreglo"}</button>`)
+    + departamentos.filter(depVisible).map(d => chip("d:" + d.id, d.nombre)).join("")
+    + cajonesDe("").filter(cajonVisible).map(c => chip(c.id, c.nombre)).join("") + (sin ? chip("_sin", "Más productos") : "");
 }
 function precioHTML(n){
   const [e, d] = (Number(n)||0).toFixed(2).split(".");
@@ -886,12 +937,14 @@ function renderCatalogo(){
     $("#encab").innerHTML = `<div class="encab resultados"><h2>${lista.length} ${lista.length===1?"resultado":"resultados"} para “${esc(busqueda)}”</h2><button class="volver" data-limpiar="1">Limpiar</button></div>`;
     return pintarProductos(lista, "No encontramos productos con esa búsqueda.");
   }
-  if (categorias.length && !vista) return renderCajones();
+  if ((categorias.length || departamentos.length) && !vista) return renderCajones();
+  if (esDepVista(vista)) return renderDepartamento();
   const lista = productosVista();
   if (categorias.length) {
     const nom = vista==="_sin" ? "Más productos" : vista==="_todos" ? "Todo" : ((categorias.find(c=>c.id===vista)||{}).nombre||"");
     const esCajon = vista && vista!=="_sin" && vista!=="_todos";
-    $("#encab").innerHTML = `<div class="encab"><button class="volver" data-volver="1">← Cajones</button><h2>${esc(nom)}</h2></div>`
+    const padre = padreDe(vista), depP = padre ? departamentos.find(d => "d:" + d.id === padre) : null;
+    $("#encab").innerHTML = `<div class="encab"><button class="volver" data-volver="1">← ${depP ? esc(depP.nombre) : "Inicio"}</button><h2>${esc(nom)}</h2></div>`
       + (esCajon ? `<div class="accadm"><button class="btn rosa" data-prodnuevo="1">+ Producto nuevo</button><button class="btn prim" data-existentes="1">+ Producto existente</button></div>` : "");
   } else {
     $("#encab").innerHTML = admin ? `<div class="encab"><button class="volver" data-nuevacat="1">+ Crear cajones</button></div>` : bannerArreglo();
@@ -1006,7 +1059,24 @@ $("#vPista").addEventListener("click", e => {
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#visor").classList.contains("on")) cerrarVisor(false); });
 
 /* ===== Agregar productos existentes al cajón abierto ===== */
+function abrirCajonesExistentes(){
+  const dep = departamentos.find(d => "d:" + d.id === vista); if (!dep) return;
+  exModo = "cajones";
+  $("#exTit").textContent = "Agregar a " + dep.nombre;
+  $("#exError").textContent = "";
+  const sueltos = cajonesDe(""), otros = categorias.filter(c => depDe(c) && depDe(c) !== dep.id);
+  const fila = c => { const n = cuentaCajon(c.id), dd = depDe(c) ? departamentos.find(d=>d.id===depDe(c)) : null; return `<label class="opc"><img src="${c.portada||""}" alt="">
+      <div class="d"><div class="n">${esc(c.nombre)}</div><div class="s">${n} ${n===1?"producto":"productos"}${dd ? " · en " + esc(dd.nombre) : ""}</div></div>
+      <input type="checkbox" value="${c.id}"><span class="chk"></span></label>`; };
+  let html = "";
+  if (sueltos.length) html += `<div class="grupo">Sin departamento (${sueltos.length})</div><button class="todos" data-todossin="1">Seleccionar todos</button>` + sueltos.map(fila).join("");
+  if (otros.length) html += `<div class="grupo">Mover desde otro departamento</div>` + otros.map(fila).join("");
+  if (!html) html = `<div class="aviso" style="padding:30px 0">Todos tus cajones ya están en este departamento.</div>`;
+  $("#exCuerpo").innerHTML = html;
+  contarExistentes(); abrir("#hExist");
+}
 function abrirExistentes(){
+  exModo = "productos";
   const cat = categorias.find(c=>c.id===vista); if (!cat) return;
   $("#exTit").textContent = "Agregar a " + cat.nombre;
   $("#exError").textContent = "";
@@ -1025,7 +1095,9 @@ function abrirExistentes(){
 }
 function contarExistentes(){
   const n = document.querySelectorAll("#exCuerpo input:checked").length, btn = $("#exGuardar");
-  btn.disabled = !n; btn.textContent = n ? `Agregar ${n} ${n===1?"producto":"productos"} al cajón` : "Elige productos";
+  btn.disabled = !n;
+  btn.textContent = exModo === "cajones" ? (n ? `Agregar ${n} ${n===1?"cajón":"cajones"} al departamento` : "Elige cajones")
+                                         : (n ? `Agregar ${n} ${n===1?"producto":"productos"} al cajón` : "Elige productos");
 }
 $("#exCuerpo").addEventListener("change", contarExistentes);
 $("#exGuardar").onclick = async () => {
@@ -1033,6 +1105,17 @@ $("#exGuardar").onclick = async () => {
   if (!sel.length) return;
   const btn = $("#exGuardar"), cat = vista;
   btn.disabled = true; btn.textContent = "Guardando…"; $("#exError").textContent = "";
+  if (exModo === "cajones") {
+    const depId = vista.slice(2);
+    try {
+      const t = ahora();
+      await confirmar(sel.map(id => wGuardar("brio_config", id, {departamento:depId, actualizado:t}, {campos:["departamento","actualizado"], existe:true})));
+      sel.forEach(id => { const c = categorias.find(x=>x.id===id); if (c) c.departamento = depId; });
+      cerrarTodo(); renderCatalogo();
+      toast(`✓ ${sel.length} ${sel.length===1?"cajón agregado":"cajones agregados"}`);
+    } catch(e) { console.error(e); btn.disabled = false; btn.textContent = "Reintentar"; $("#exError").textContent = "Se cortó la conexión. Toca Reintentar."; }
+    return;
+  }
   try {
     const t = ahora();
     for (let i = 0; i < sel.length; i += 400)
@@ -1047,16 +1130,36 @@ $("#exGuardar").onclick = async () => {
 };
 
 /* ===== Cajones: alta y edición (admin) ===== */
+function abrirDep(id){
+  const d = id ? departamentos.find(x=>x.id===id) : null;
+  editCat = {esDep:true, id: id||null, nuevoId: id ? null : "dep_" + nuevoId(), portada: d ? (d.portada||"") : ""};
+  $("#catTit").textContent = d ? "Editar departamento" : "Nuevo departamento";
+  $("#catNomTxt").textContent = "Nombre del departamento";
+  $("#catNombre").placeholder = "Botanas, Papelería, Juguetes…";
+  $("#catNombre").value = d ? d.nombre : "";
+  $("#catDepCampo").style.display = "none"; $("#catModoCampo").style.display = "none"; $("#catAyuda").textContent = "Un departamento agrupa varios cajones. Por ejemplo, “Botanas” puede tener los cajones Frituras, Dulces y Cacahuates.";
+  $("#catError").textContent = "";
+  $("#catEliminar").style.display = d ? "block" : "none";
+  $("#catEliminar").textContent = "Eliminar departamento"; $("#catEliminar").dataset.confirma = "";
+  $("#catGuardar").disabled = false; $("#catGuardar").textContent = "Guardar departamento";
+  pintarPortada(); abrir("#hCat");
+}
 function abrirCajon(id){
   const c = id ? categorias.find(x=>x.id===id) : null;
   editCat = {id: id||null, nuevoId: id ? null : "cat_" + nuevoId(), portada: c ? (c.portada||"") : ""};
   $("#catTit").textContent = c ? "Editar cajón" : "Nuevo cajón";
+  $("#catNomTxt").textContent = "Nombre del cajón";
+  $("#catNombre").placeholder = "Frituras, Hot Wheels, Peluches…";
+  $("#catDepCampo").style.display = departamentos.length ? "" : "none"; $("#catModoCampo").style.display = "";
+  $("#catDep").innerHTML = `<option value="">Sin departamento (en Inicio)</option>` + departamentos.map(d => `<option value="${d.id}">${esc(d.nombre)}</option>`).join("");
+  $("#catDep").value = c ? depDe(c) : (esDepVista(vista) ? vista.slice(2) : "");
   $("#catNombre").value = c ? c.nombre : "";
   $("#catModo").value = c && c.modo ? c.modo : "normal";
   ayudaCajon();
   $("#catError").textContent = "";
   $("#catEliminar").style.display = c ? "block" : "none";
   $("#catEliminar").textContent = "Eliminar cajón"; $("#catEliminar").dataset.confirma = "";
+  $("#catAyuda").style.display = "";
   $("#catGuardar").disabled = false; $("#catGuardar").textContent = "Guardar cajón";
   pintarPortada(); abrir("#hCat");
 }
@@ -1080,12 +1183,23 @@ function pintarPortada(){
 }
 $("#catGuardar").onclick = async () => {
   const nombre = $("#catNombre").value.trim(), err = $("#catError"), btn = $("#catGuardar");
-  if (!nombre) return err.textContent = "Escribe el nombre del cajón.";
+  if (!nombre) return err.textContent = editCat.esDep ? "Escribe el nombre del departamento." : "Escribe el nombre del cajón.";
   if (!editCat.portada) return err.textContent = "Elige una foto de portada.";
   btn.disabled = true; btn.textContent = "Guardando…"; err.textContent = "";
   const id = editCat.id || editCat.nuevoId;
+  if (editCat.esDep) {
+    const previoD = departamentos.find(x=>x.id===id);
+    const dataD = {tipo:"departamento", nombre, portada:editCat.portada, orden: previoD ? (previoD.orden||0) : Date.now(), actualizado:ahora()};
+    try {
+      await confirmar([wGuardar("brio_config", id, dataD)], null, 60000);
+      const i = departamentos.findIndex(x=>x.id===id);
+      if (i >= 0) departamentos[i] = {id, ...dataD}; else departamentos.push({id, ...dataD});
+      cerrarTodo(); renderCatalogo(); toast(editCat.id ? "✓ Departamento actualizado" : "✓ Departamento creado");
+    } catch(e) { console.error(e); btn.disabled = false; btn.textContent = "Reintentar"; err.textContent = "Se cortó la conexión. Toca Reintentar."; }
+    return;
+  }
   const previo = categorias.find(x=>x.id===id);
-  const data = {tipo:"categoria", nombre, portada:editCat.portada, modo:$("#catModo").value, orden: previo ? (previo.orden||0) : Date.now(), actualizado:ahora()};
+  const data = {tipo:"categoria", nombre, portada:editCat.portada, modo:$("#catModo").value, departamento:$("#catDep").value||"", orden: previo ? (previo.orden||0) : Date.now(), actualizado:ahora()};
   try {
     await confirmar([wGuardar("brio_config", id, data)], null, 60000);
     const i = categorias.findIndex(x=>x.id===id);
@@ -1098,6 +1212,18 @@ $("#catGuardar").onclick = async () => {
 };
 $("#catEliminar").onclick = async () => {
   const btn = $("#catEliminar");
+  if (editCat.esDep) {
+    const nc = cajonesDe(editCat.id).length;
+    if (btn.dataset.confirma !== "1") { btn.dataset.confirma = "1"; btn.textContent = nc ? `Toca otra vez (sus ${nc} cajones pasan a Inicio)` : "Toca otra vez para eliminar"; return; }
+    btn.disabled = true; btn.textContent = "Eliminando…";
+    try {
+      await confirmar([wBorrar("brio_config", editCat.id)]);
+      departamentos = departamentos.filter(d=>d.id!==editCat.id);
+      if (vista === "d:" + editCat.id) vista = null;
+      cerrarTodo(); renderCatalogo(); toast("✓ Departamento eliminado");
+    } catch(e) { console.error(e); btn.textContent = "Sin conexión, toca otra vez"; btn.dataset.confirma = "1"; }
+    btn.disabled = false; return;
+  }
   const n = productos.filter(p=>p.categoria===editCat.id).length;
   if (btn.dataset.confirma !== "1") { btn.dataset.confirma = "1"; btn.textContent = n ? `Toca otra vez (sus ${n} productos pasan a “Más productos”)` : "Toca otra vez para eliminar"; return; }
   btn.disabled = true; btn.textContent = "Eliminando…";
@@ -1657,6 +1783,7 @@ document.addEventListener("click", e => {
   if (!e.target.closest("button")) {
     const caj = e.target.closest("[data-cat]"); if (caj) return irA(caj.dataset.cat);
     const nc = e.target.closest("[data-nuevacat]"); if (nc) return abrirCajon(null);
+    const nd = e.target.closest("[data-nuevodep]"); if (nd) return abrirDep(null);
   }
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
@@ -1696,6 +1823,8 @@ document.addEventListener("click", e => {
   if (d.savest) return guardarStock(d.savest, b);
   if (d.edit) return abrirProducto(d.edit);
   if (d.editcat) { e.stopPropagation(); return abrirCajon(d.editcat); }
+  if (d.editdep) { e.stopPropagation(); return abrirDep(d.editdep); }
+  if (d.cajexist) return abrirCajonesExistentes();
   if (d.nuevacat) return abrirCajon(null);
   if (d.navcat !== undefined) { if (busqueda) limpiarBusqueda(); irA(d.navcat || null); b.scrollIntoView({inline:"center", block:"nearest"}); return; }
   if (d.limpiar) return limpiarBusqueda();
@@ -1703,7 +1832,11 @@ document.addEventListener("click", e => {
   if (d.prodnuevo) return abrirProducto(null);
   if (d.existentes) return abrirExistentes();
   if (d.todossin) { let el = b.nextElementSibling; const lista = []; while (el && el.classList.contains("opc")) { lista.push(el.querySelector("input")); el = el.nextElementSibling; } const marcar = lista.some(i=>!i.checked); lista.forEach(i=>i.checked = marcar); b.textContent = marcar ? "Quitar selección" : "Seleccionar todos"; contarExistentes(); return; }
-  if (d.volver) { if (history.state && history.state.brioVista) history.back(); else irA(null); return; }
+  if (d.volver) {
+    const padre = padreDe(vista) || "";
+    if (history.state && history.state.brioVista === vista && history.state.brioPrev === padre) { history.back(); return; }
+    irA(padre || null); return;
+  }
   if (d.filtro) { filtro = d.filtro; renderPedidos(); return; }
   if (d.entregar) return entregar(d.entregar, b);
   if (d.cancelar) return cancelar(d.cancelar, b);
