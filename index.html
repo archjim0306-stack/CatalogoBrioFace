@@ -535,6 +535,39 @@ body:not(.admin) .cajon.nuevocat{display:none !important}
 .apops{display:flex;flex-wrap:wrap;gap:6px}
 .apops button{padding:8px 12px;border:1px solid #D5D9D9;border-radius:999px;background:#fff;font-size:13.5px;font-weight:500}
 .apops button.on{background:var(--oscuro2);border-color:var(--oscuro2);color:var(--navtxt)}
+
+/* ===== Carga por lote ===== */
+.nuevo.lotebtn{bottom:calc(160px + var(--bottom));background:#fff;color:var(--oscuro2);border:2px solid var(--oscuro2)}
+.lotepick{display:block;padding:34px 16px;border:2px dashed #888C8C;border-radius:10px;background:#F7F8F8;text-align:center;font-weight:700;font-size:16px;cursor:pointer}
+.lotepick input,.lotef.mas input{display:none}
+.loteres{font-size:13px;color:var(--gris);font-weight:600;margin:0 0 8px}
+.lotegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.lotef{position:relative;aspect-ratio:1/1;padding:0;border:3px solid var(--gc,transparent);border-radius:10px;overflow:hidden;background:#F3F3F3;cursor:pointer}
+.lotef img{width:100%;height:100%;object-fit:cover;display:block}
+.lotef .lg{position:absolute;left:0;right:0;bottom:0;padding:3px 4px;background:var(--gc);color:#fff;font-size:10.5px;font-weight:700;text-align:center}
+.lotef .lck{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+.lotef.sel{outline:3px solid var(--link);outline-offset:-3px}
+.lotef.sel img{opacity:.75}
+.lotef.sel .lck{background:var(--link)}
+.lotef.mas{display:grid;place-items:center;border:2px dashed #888C8C;font-size:30px;font-weight:700;color:var(--gris)}
+.lotetop{display:grid;gap:4px;margin-bottom:12px}
+.lotestk{display:flex;gap:8px;align-items:flex-end}
+.lotestk .campo{flex:1}
+.lotestk .btn{padding:12px 16px}
+.lotemos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.loteprod{display:flex;gap:10px;padding:10px;border:1px solid #D5D9D9;border-radius:10px;background:#fff}
+.loteprod.mal{border:2px solid var(--rojo)}
+.loteprod.ok{background:#F0F8F4;border-color:#9FD4B8}
+.lpf{position:relative;flex:none;width:86px;display:grid;gap:4px;align-content:start}
+.lpf img{width:86px;height:86px;object-fit:cover;border-radius:8px}
+.lpf img+img{height:40px}
+.lpf span{position:absolute;top:4px;left:4px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;font-weight:700}
+.lpd{flex:1;min-width:0;display:grid;gap:6px}
+.lpd input,.lpd textarea{width:100%;min-width:0;padding:9px 10px;border:1px solid #888C8C;border-radius:8px;font-size:16px;background:#fff}
+.lpd textarea{min-height:58px;resize:vertical;font-size:15px}
+.lp2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lp2 small{display:block;font-size:11.5px;font-weight:600;color:var(--gris);margin:0 0 2px 2px}
+.lpok{color:var(--verde);font-weight:700;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -556,9 +589,10 @@ body:not(.admin) .cajon.nuevocat{display:none !important}
   <div id="encab"></div>
   <div class="grid" id="grid"></div>
   <div class="aviso" id="aviso">Cargando catálogo…</div>
-  <div class="version">v19</div>
+  <div class="version">v20</div>
 </main>
 
+<button class="nuevo lotebtn" id="btnLote">Subir lote</button>
 <button class="nuevo" id="nuevo">+ Nuevo producto</button>
 
 <button class="barra" id="barra" aria-label="Abrir carrito">
@@ -651,6 +685,13 @@ body:not(.admin) .cajon.nuevocat{display:none !important}
   <div class="vpista" id="vPista"></div>
   <div class="vayuda">Desliza para ver más · toca la foto para acercar</div>
 </div>
+
+<!-- Carga por lote (admin) -->
+<section class="hoja" id="hLote" aria-label="Subir lote de fotos">
+  <header><h2 id="loteTit">Subir lote de fotos</h2><button class="cerrar" data-cerrar>×</button></header>
+  <div class="cuerpo" id="loteCuerpo"></div>
+  <div class="pie" id="lotePie"></div>
+</section>
 
 <!-- Personalizar apariencia (admin) -->
 <section class="hoja corta" id="hAp" aria-label="Personalizar">
@@ -1937,6 +1978,169 @@ async function eliminarProducto(){
 $("#pGuardar").onclick = guardarProducto;
 $("#pEliminar").onclick = eliminarProducto;
 $("#nuevo").onclick = () => abrirProducto(null);
+
+/* ===== Carga por lote =====
+   1) Eliges muchas fotos  2) Unes las que son del mismo producto
+   3) Llenas nombre, precio, stock y características en un mosaico  4) Se suben todas */
+let lote = {paso:"fotos", fotos:[], sel:new Set(), prods:[], cat:"", subiendo:false};
+let sigGrupo = 1;
+const LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const COLORES_GRUPO = ["#E8609C","#1E88E5","#43A047","#FB8C00","#8E24AA","#00ACC1","#C0CA33","#6D4C41","#F4511E","#3949AB"];
+function gruposLote(){
+  const m = new Map();
+  lote.fotos.forEach(f => { if (!m.has(f.g)) m.set(f.g, []); m.get(f.g).push(f); });
+  return [...m.values()];
+}
+function abrirLote(){
+  if (!lote.subiendo && lote.paso === "listo") lote = {paso:"fotos", fotos:[], sel:new Set(), prods:[], cat:"", subiendo:false};
+  if (!lote.cat) lote.cat = vista && !esDepVista(vista) && vista!=="_sin" && vista!=="_todos" && categorias.some(c=>c.id===vista) ? vista : "";
+  renderLote(); abrir("#hLote");
+}
+function renderLote(){
+  const cu = $("#loteCuerpo"), pie = $("#lotePie");
+  if (lote.paso === "fotos") {
+    const grupos = gruposLote();
+    const multi = grupos.filter(g => g.length > 1);
+    $("#loteTit").textContent = lote.fotos.length ? "¿Cuáles son del mismo producto?" : "Subir lote de fotos";
+    if (!lote.fotos.length) {
+      cu.innerHTML = `<p class="ayuda" style="margin-top:0">Elige todas las fotos de una vez. En el siguiente paso juntas las que son del mismo producto y después pones el precio de cada uno.</p>
+        <label class="lotepick">+ Elegir fotos<input type="file" accept="image/*" multiple id="loteFile"></label>
+        <p class="error" id="loteErr"></p>`;
+      pie.innerHTML = "";
+    } else {
+      const orden = grupos.flat();
+      cu.innerHTML = `<p class="ayuda" style="margin-top:0">Toca las fotos que son del <b>mismo producto</b> y presiona <b>Unir</b>. Las fotos que no unas se suben como productos separados.</p>
+        <div class="loteres">${lote.fotos.length} fotos · ${grupos.length} ${grupos.length===1?"producto":"productos"}${multi.length?` · ${multi.length} con varias fotos`:""}</div>
+        <div class="lotegrid">${orden.map(f => {
+          const gi = multi.findIndex(g => g[0].g === f.g), col = gi >= 0 ? COLORES_GRUPO[gi % COLORES_GRUPO.length] : "";
+          const enG = gi >= 0 ? multi[gi] : null;
+          return `<button type="button" class="lotef ${lote.sel.has(f.id)?"sel":""}" data-lf="${f.id}" style="${col?`--gc:${col}`:""}">
+            <img src="${f.data}" alt="">${enG ? `<span class="lg">Producto ${LETRAS[gi%26]}${enG.length>1?` · ${enG.indexOf(f)+1}/${enG.length}`:""}</span>` : ""}
+            <span class="lck">${lote.sel.has(f.id) ? "✓" : ""}</span></button>`;
+        }).join("")}
+        <label class="lotef mas">+<input type="file" accept="image/*" multiple id="loteFile"></label></div>
+        <p class="error" id="loteErr"></p>`;
+      const n = lote.sel.size;
+      pie.innerHTML = `<div class="fila" style="margin-bottom:8px"><button class="btn" id="loteSep" ${n?"":"disabled"}>Separar</button><button class="btn rosa" id="loteUnir" ${n>=2?"":"disabled"}>Unir${n?` (${n})`:""}</button></div>
+        <div class="fila"><button class="btn" id="loteBorrar">Empezar de nuevo</button><button class="btn prim" id="loteSig">Siguiente: precios</button></div>`;
+    }
+    const fi = $("#loteFile"); if (fi) fi.onchange = cargarFotosLote;
+    return;
+  }
+  if (lote.paso === "datos") {
+    $("#loteTit").textContent = `Datos de ${lote.prods.length} ${lote.prods.length===1?"producto":"productos"}`;
+    cu.innerHTML = `<div class="lotetop">
+        <label class="campo" style="margin-top:0">Cajón para todos<select id="loteCat"><option value="">Sin cajón (Más productos)</option>${categorias.map(c=>`<option value="${c.id}" ${lote.cat===c.id?"selected":""}>${esc(c.nombre)}</option>`).join("")}</select></label>
+        <div class="lotestk"><label class="campo">Stock para todos<input id="loteStkTodos" type="number" inputmode="numeric" min="0" placeholder="Ej. 1"></label><button class="btn" id="loteAplicar">Aplicar</button></div>
+      </div>
+      <div class="lotemos">${lote.prods.map((p,i) => `<div class="loteprod ${p.ok?"ok":""}" id="lp${i}">
+        <div class="lpf">${p.fotos.slice(0,3).map(f=>`<img src="${f.data}" alt="">`).join("")}${p.fotos.length>1?`<span>${p.fotos.length} fotos</span>`:""}</div>
+        <div class="lpd">
+          ${p.ok ? `<div class="lpok">✓ Publicado</div>` : ""}
+          <input data-lp="${i}" data-lk="nombre" value="${esc(p.nombre)}" maxlength="80" placeholder="Nombre del producto" ${p.ok?"disabled":""}>
+          <div class="lp2"><label><small>Precio $</small><input data-lp="${i}" data-lk="precio" value="${esc(p.precio)}" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0" ${p.ok?"disabled":""}></label><label><small>Stock</small><input data-lp="${i}" data-lk="stock" value="${esc(p.stock)}" type="number" inputmode="numeric" min="0" placeholder="0" ${p.ok?"disabled":""}></label></div>
+          <textarea data-lp="${i}" data-lk="carac" maxlength="1200" placeholder="Características (opcional)" ${p.ok?"disabled":""}>${esc(p.carac)}</textarea>
+        </div></div>`).join("")}</div>
+      <p class="error" id="loteErr"></p>`;
+    const listos = lote.prods.filter(p=>p.ok).length;
+    pie.innerHTML = `<div class="prog ${lote.subiendo||listos?"on":""}" id="loteProg"><i style="width:${Math.round(100*listos/lote.prods.length)}%"></i></div>
+      <div class="fila"><button class="btn" id="loteAtras" ${lote.subiendo||listos?"disabled":""}>Atrás</button><button class="btn prim" id="loteSubir" ${lote.subiendo?"disabled":""}>${lote.subiendo?"Subiendo…":listos?"Reintentar (continúa donde se quedó)":`Subir ${lote.prods.length} ${lote.prods.length===1?"producto":"productos"}`}</button></div>`;
+    $("#loteCat").onchange = e => lote.cat = e.target.value;
+    return;
+  }
+  if (lote.paso === "listo") {
+    $("#loteTit").textContent = "¡Lote publicado!";
+    cu.innerHTML = `<div class="listo"><div class="folio">✓</div><p><b>${lote.prods.length} ${lote.prods.length===1?"producto publicado":"productos publicados"}</b>${lote.cat?` en ${esc((categorias.find(c=>c.id===lote.cat)||{}).nombre||"")}`:""}.</p><p style="color:var(--gris)">Puedes editarlos uno por uno cuando quieras, por ejemplo para agregarles colores o presentaciones.</p></div>`;
+    pie.innerHTML = `<div class="fila"><button class="btn" id="loteOtro">Subir otro lote</button><button class="btn prim" data-cerrar>Listo</button></div>`;
+  }
+}
+async function cargarFotosLote(e){
+  const files = [...e.target.files]; if (!files.length) return;
+  const err = $("#loteErr"); if (err) err.textContent = `Preparando ${files.length} ${files.length===1?"foto":"fotos"}…`;
+  for (const file of files) {
+    const url = URL.createObjectURL(file);
+    try { lote.fotos.push({id:"f"+nuevoId().slice(0,10), data: await comprimir(url, 800, 0.68), g: sigGrupo++}); } catch(x) {}
+    URL.revokeObjectURL(url);
+  }
+  renderLote();
+}
+function unirLote(){
+  const err = $("#loteErr");
+  const gsSel = new Set(lote.fotos.filter(f => lote.sel.has(f.id)).map(f => f.g));
+  const total = lote.fotos.filter(f => gsSel.has(f.g)).length;
+  if (total > MAX_FOTOS) { err.textContent = `Un producto puede tener máximo ${MAX_FOTOS} fotos (elegiste ${total}).`; return; }
+  const g = sigGrupo++;
+  lote.fotos.forEach(f => { if (gsSel.has(f.g)) f.g = g; });
+  lote.sel.clear(); renderLote();
+}
+function separarLote(){ lote.fotos.forEach(f => { if (lote.sel.has(f.id)) f.g = sigGrupo++; }); lote.sel.clear(); renderLote(); }
+function pasarADatos(){
+  const previos = new Map(lote.prods.map(p => [p.fotos.map(f=>f.id).join(","), p]));
+  lote.prods = gruposLote().map(fs => { const k = fs.map(f=>f.id).join(","); return previos.get(k) || {fotos:fs, nombre:"", precio:"", stock:"", carac:"", ok:false}; });
+  lote.paso = "datos"; renderLote(); $("#loteCuerpo").scrollTop = 0;
+}
+async function subirLote(){
+  const err = $("#loteErr");
+  for (let i = 0; i < lote.prods.length; i++) {
+    const p = lote.prods[i]; if (p.ok) continue;
+    const marca = msg => { err.textContent = msg; const el = $("#lp"+i); if (el) { el.classList.add("mal"); el.scrollIntoView({block:"center", behavior:"smooth"}); } };
+    if (!String(p.nombre).trim()) return marca(`Falta el nombre del producto ${i+1}.`);
+    if (!(parseFloat(p.precio) >= 0)) return marca(`Falta el precio de “${p.nombre.trim()}”.`);
+    if (!(parseInt(p.stock,10) >= 0)) return marca(`Falta el stock de “${p.nombre.trim()}”.`);
+  }
+  err.textContent = "";
+  lote.subiendo = true; renderLote();
+  const btn = $("#loteSubir"), barra = $("#loteProg i");
+  const pend = lote.prods.filter(p => !p.ok), total = lote.prods.length;
+  try {
+    let n = lote.prods.length - pend.length;
+    for (const p of pend) {
+      n++;
+      const pid = p.pid || (p.pid = nuevoId());
+      for (let k = 0; k < p.fotos.length; k++) {
+        const f = p.fotos[k]; if (f.subida) continue;
+        btn.textContent = `Producto ${n} de ${total} · foto ${k+1} de ${p.fotos.length}`;
+        if (!f.fid) f.fid = nuevoId();
+        await confirmar([wGuardar(COL_F, f.fid, {data:f.data, producto:pid})], null, 60000);
+        f.subida = true;
+      }
+      btn.textContent = `Publicando producto ${n} de ${total}…`;
+      const thumb = await thumbCuadrado(p.fotos[0].data);
+      const data = {nombre:String(p.nombre).trim(), precio:Math.round(parseFloat(p.precio)*100)/100, stock:parseInt(p.stock,10),
+                    caracteristicas:String(p.carac||"").trim(), categoria:lote.cat||"", modo:"simple", fotos:p.fotos.map(f=>f.fid), thumb,
+                    actualizado:ahora(), creado:ahora(), alta:Date.now()};
+      await confirmar([wGuardar(COL_P, pid, data)]);
+      fotosCache[pid] = p.fotos.map(f=>f.data);
+      productos.unshift({id:pid, ...data});
+      p.ok = true;
+      const el = $("#lp"+lote.prods.indexOf(p)); if (el) { el.classList.add("ok"); el.querySelectorAll("input,textarea").forEach(x=>x.disabled=true); }
+      if (barra) barra.style.width = Math.round(100*n/total) + "%";
+    }
+    lote.subiendo = false; lote.paso = "listo"; cargado = true;
+    renderLote(); renderCatalogo(); toast(`✓ ${total} productos publicados`);
+  } catch(e) {
+    console.error(e); lote.subiendo = false; renderLote(); renderCatalogo();
+    $("#loteErr").textContent = "Se cortó la conexión. Toca Reintentar: los productos con ✓ ya quedaron publicados.";
+  }
+}
+$("#btnLote").onclick = abrirLote;
+$("#hLote").addEventListener("click", e => {
+  const f = e.target.closest("[data-lf]");
+  if (f) { const id = f.dataset.lf; lote.sel.has(id) ? lote.sel.delete(id) : lote.sel.add(id); renderLote(); return; }
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "loteUnir") return unirLote();
+  if (b.id === "loteSep") return separarLote();
+  if (b.id === "loteSig") return pasarADatos();
+  if (b.id === "loteAtras") { lote.paso = "fotos"; return renderLote(); }
+  if (b.id === "loteSubir") return subirLote();
+  if (b.id === "loteBorrar") { if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Toca otra vez para borrar"; return; } lote = {paso:"fotos", fotos:[], sel:new Set(), prods:[], cat:lote.cat, subiendo:false}; return renderLote(); }
+  if (b.id === "loteOtro") { lote = {paso:"fotos", fotos:[], sel:new Set(), prods:[], cat:lote.cat, subiendo:false}; return renderLote(); }
+  if (b.id === "loteAplicar") { const v = $("#loteStkTodos").value; if (v === "") return; lote.prods.forEach(p => { if (!p.ok) p.stock = v; }); return renderLote(); }
+});
+$("#hLote").addEventListener("input", e => {
+  const i = e.target.dataset.lp, k = e.target.dataset.lk;
+  if (i !== undefined && k) { lote.prods[i][k] = e.target.value; e.target.closest(".loteprod").classList.remove("mal"); }
+});
 
 /* ===== Barra ===== */
 $("#barra").onclick = () => {
